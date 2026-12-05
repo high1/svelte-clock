@@ -1,18 +1,27 @@
 <script lang="ts">
   import ClockHands from '#src/ClockHands.svelte';
-  import { clockFaceId } from '#src/common';
+  import { clockFaceId, clockLiveRegionId } from '#src/common';
   import Graduations from '#src/Graduations.svelte';
   import ThemeToggle from '#src/ThemeToggle.svelte';
-  import { getTimeZone, getTimeZones, startClock } from '#src/time.svelte';
+  import {
+    formatTime,
+    getSecondsSinceMidnightIn,
+    getTimeZone,
+    getTimeZones,
+    now,
+    startClock,
+  } from '#src/time.svelte';
   import TimezonePicker from '#src/TimezonePicker.svelte';
   import { getTestId } from '#src/utilities';
 
-  const owner = Symbol();
-
-  $effect(() => startClock(owner));
+  $effect(() => startClock());
 
   let currentZone = $state(getTimeZone());
   const zones = getTimeZones();
+
+  const time = $derived(
+    formatTime(getSecondsSinceMidnightIn(now.value, currentZone)),
+  );
 </script>
 
 <div
@@ -29,15 +38,27 @@
     class="inline-full max-inline-80"
   />
   <ThemeToggle />
-  <svg viewBox="0 0 200 200" class="grow block-full inline-full" role="img">
-    <title>Clock</title>
+  <svg
+    viewBox="0 0 200 200"
+    class="grow block-full inline-full"
+    role="img"
+    aria-labelledby="clock-title"
+  >
+    <title id="clock-title">Clock</title>
     <image class="translate-5/12 block-1/6 inline-1/6" href="logo.svg" />
     <g class="translate-1/2">
       <circle class="fill-none stroke-zinc-600 dark:stroke-zinc-200" r="98" />
       <Graduations />
     </g>
-    <g class="translate-1/2">
+    <g aria-hidden="true" class="translate-1/2">
       <ClockHands zone={currentZone} />
     </g>
   </svg>
+  <p
+    aria-live="polite"
+    class="sr-only"
+    data-testid={getTestId(clockLiveRegionId)}
+  >
+    {time}
+  </p>
 </div>
