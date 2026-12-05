@@ -26,11 +26,11 @@
     if (currentSaved && (currentSaved === 'dark') === mq.matches)
       localStorage.removeItem('theme');
 
-    const handleSystemThemeChange = (e: MediaQueryListEvent) => {
+    const handleSystemThemeChange = (event: MediaQueryListEvent) => {
       if (!savedTheme()) {
-        isDark = e.matches;
-        document.documentElement.classList.toggle('dark', e.matches);
-        document.documentElement.classList.toggle('light', !e.matches);
+        isDark = event.matches;
+        document.documentElement.classList.toggle('dark', event.matches);
+        document.documentElement.classList.toggle('light', !event.matches);
       }
     };
 
@@ -69,6 +69,7 @@
 
 <button
   onclick={toggleTheme}
+  type="button"
   class="group absolute inset-e-2 inset-bs-2 z-10 flex cursor-pointer items-center justify-center rounded-full border border-zinc-200 text-zinc-600 block-10 inline-10
   hover:text-zinc-900 focus:outline-none dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-100"
   {title}

@@ -1,13 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { now, startClock } from '#src/time.svelte';
+import { now, setNow, startClock } from '#src/time.svelte';
 
 describe('startClock', () => {
   const cleanups = new Set<() => void>();
 
   const start = () => {
-    const owner = Symbol();
-    const stop = startClock(owner);
+    const stop = startClock();
     cleanups.add(stop);
     return () => {
       cleanups.delete(stop);
@@ -112,26 +111,9 @@ describe('startClock', () => {
     stopNext();
   });
 
-  test('calling startClock twice with the same owner is idempotent', () => {
-    const owner = Symbol();
-    const stopFirst = startClock(owner);
-    const stopSecond = startClock(owner);
-
-    // Same owner → same cleanup, no duplicate subscriber.
-    expect(stopFirst).toBe(stopSecond);
-    expect(vi.mocked(globalThis.requestAnimationFrame)).toHaveBeenCalledTimes(
-      1,
-    );
-
-    stopFirst();
-    stopSecond();
-
-    // After cleanup, a fresh call with the same owner restarts the loop.
-    const stopNext = startClock(owner);
-    expect(vi.mocked(globalThis.requestAnimationFrame)).toHaveBeenCalledTimes(
-      2,
-    );
-
-    stopNext();
+  test('setNow updates the shared instant', () => {
+    const before = now.value;
+    setNow(before + 1_000);
+    expect(now.value).toBe(before + 1_000);
   });
 });

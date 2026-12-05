@@ -24,29 +24,32 @@ export const toSeconds = (
 // One shared rAF loop drives every clock.
 export const now = $state({ value: Date.now() });
 
-const subscribers = new Map<symbol, () => void>();
+// Test helper for advancing the shared clock without waiting for a frame.
+export const setNow = (timestamp: number) => {
+  now.value = timestamp;
+};
+
+let subscribers = 0;
 let frame = 0;
 
-export const startClock = (owner: symbol) => {
-  const existing = subscribers.get(owner);
-  if (existing) return existing;
+export const startClock = () => {
+  subscribers++;
 
-  const cleanup = () => {
-    if (!subscribers.has(owner)) return;
-    subscribers.delete(owner);
-    if (subscribers.size === 0) cancelAnimationFrame(frame);
-  };
-
-  if (subscribers.size === 0) {
+  if (subscribers === 1) {
     frame = requestAnimationFrame(function loop() {
-      now.value = Date.now();
+      setNow(Date.now());
       frame = requestAnimationFrame(loop);
     });
   }
 
-  subscribers.set(owner, cleanup);
+  let stopped = false;
+  return () => {
+    if (stopped) return;
+    stopped = true;
+    subscribers--;
 
-  return cleanup;
+    if (subscribers === 0) cancelAnimationFrame(frame);
+  };
 };
 
 export const getTimeZone = () =>
@@ -127,4 +130,20 @@ export const createTime = (zone: () => string) => {
       return zone();
     },
   };
+};
+
+// Wall-clock seconds since midnight in `zone`.
+export const getSecondsSinceMidnightIn = (timestamp: number, zone: string) =>
+  zonedParts(timestamp, zone).wallSeconds;
+
+// Quarter-minute steps keep screen-reader announcements from chattering.
+export const formatTime = (secondsSinceMidnight: number) => {
+  const quantized = Math.floor(secondsSinceMidnight / 15) * 15;
+  const hours = Math.floor(quantized / 3600) % 12;
+  const minutes = Math.floor((quantized % 3600) / 60);
+  const seconds = Math.floor(quantized % 60);
+  const formattedHours = hours === 0 ? '12' : String(hours).padStart(2, '0');
+  const formattedMinutes = String(minutes).padStart(2, '0');
+  const formattedSeconds = String(seconds).padStart(2, '0');
+  return `${formattedHours}:${formattedMinutes}:${formattedSeconds}`;
 };
