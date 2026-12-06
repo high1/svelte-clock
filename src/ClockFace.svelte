@@ -5,10 +5,10 @@
   import ThemeToggle from '#src/ThemeToggle.svelte';
   import {
     formatTime,
+    getNow,
     getSecondsSinceMidnightIn,
     getTimeZone,
     getTimeZones,
-    now,
     startClock,
   } from '#src/time.svelte';
   import TimezonePicker from '#src/TimezonePicker.svelte';
@@ -20,7 +20,7 @@
   const zones = getTimeZones();
 
   const time = $derived(
-    formatTime(getSecondsSinceMidnightIn(now.value, currentZone)),
+    formatTime(getSecondsSinceMidnightIn(getNow(), currentZone)),
   );
 </script>
 

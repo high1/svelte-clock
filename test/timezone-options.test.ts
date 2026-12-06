@@ -58,9 +58,9 @@ describe('getTimezoneGroups', () => {
       'Europe',
       'Other',
     ]);
-    expect(groups.flatMap((g) => g.items.map((i) => i.index))).toEqual([
-      0, 1, 2, 3,
-    ]);
+    expect(
+      groups.flatMap((group) => group.items.map((item) => item.index)),
+    ).toEqual([0, 1, 2, 3]);
   });
 
   test('returns no groups when nothing matches', () => {

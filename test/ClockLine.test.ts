@@ -1,0 +1,51 @@
+import type { ComponentProps } from 'svelte';
+
+import { describe, expect, test } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+
+import ClockLine from '#src/ClockLine.svelte';
+
+describe('<ClockLine />', () => {
+  test('rest props do not override computed y1/y2', async () => {
+    const props = {
+      graduation: true,
+      length: 80,
+      limit: 10,
+      y1: 999,
+      y2: -999,
+    } as unknown as ComponentProps<typeof ClockLine>;
+    const { container } = await render(ClockLine, { props });
+    const line = container.querySelector('line');
+    expect(line).not.toBeNull();
+    expect(line?.getAttribute('y1')).toBe('70');
+    expect(line?.getAttribute('y2')).toBe('-10');
+  });
+
+  test('graduation line uses length - limit for y1 and -limit for y2', async () => {
+    const { container } = await render(ClockLine, {
+      props: { graduation: true, length: 6, limit: 10 },
+    });
+    const line = container.querySelector('line');
+    expect(line).not.toBeNull();
+    expect(line?.getAttribute('y1')).toBe('-4');
+    expect(line?.getAttribute('y2')).toBe('-10');
+  });
+
+  test('regular line omits y1 and sets y2 to -length', async () => {
+    const { container } = await render(ClockLine, { props: { length: 80 } });
+    const line = container.querySelector('line');
+    expect(line).not.toBeNull();
+    expect(line?.getAttribute('y1')).toBeNull();
+    expect(line?.getAttribute('y2')).toBe('-80');
+  });
+
+  test('rest props do not override the computed stroke-linecap', async () => {
+    const props = {
+      length: 80,
+      'stroke-linecap': 'butt',
+    } as unknown as ComponentProps<typeof ClockLine>;
+    const { container } = await render(ClockLine, { props });
+    const line = container.querySelector('line');
+    expect(line?.getAttribute('stroke-linecap')).toBe('round');
+  });
+});

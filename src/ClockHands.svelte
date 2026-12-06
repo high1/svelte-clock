@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { createClockAnimation } from '#src/clock-animation.svelte';
+  import {
+    ANIMATION_DURATION,
+    createClockAnimation,
+  } from '#src/clock-animation.svelte';
   import ClockHand from '#src/ClockLine.svelte';
   import {
     clockHourId,
@@ -7,11 +10,19 @@
     clockSecondId,
     rotate,
   } from '#src/common';
-  import { createTime } from '#src/time.svelte';
+  import { createTime, getNow } from '#src/time.svelte';
   import { getTestId } from '#src/utilities';
 
-  let { zone }: { zone: string } = $props();
-  const time = createClockAnimation(createTime(() => zone));
+  let { clock = getNow, zone }: { clock?: () => number; zone: string } =
+    $props();
+  const time = createClockAnimation(
+    createTime(
+      () => zone,
+      () => clock(),
+    ),
+    ANIMATION_DURATION,
+    () => clock(),
+  );
 </script>
 
 <ClockHand

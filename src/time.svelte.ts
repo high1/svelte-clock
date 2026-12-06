@@ -6,14 +6,6 @@ import {
 } from '#src/common';
 import { filterTimeZones } from '#src/timezone-options';
 
-export const getSecondsSinceMidnight = (date: Date = new Date()) =>
-  toSeconds(
-    date.getHours(),
-    date.getMinutes(),
-    date.getSeconds(),
-    date.getMilliseconds(),
-  );
-
 export const toSeconds = (
   hours: number,
   minutes: number,
@@ -21,13 +13,11 @@ export const toSeconds = (
   milliseconds: number,
 ) => hours * 3600 + minutes * 60 + seconds + milliseconds / 1000;
 
-// One shared rAF loop drives every clock.
-export const now = $state({ value: Date.now() });
+// One shared rAF loop drives every clock. Only `startClock` writes this.
+let now = $state(Date.now());
 
-// Test helper for advancing the shared clock without waiting for a frame.
-export const setNow = (timestamp: number) => {
-  now.value = timestamp;
-};
+// Read-only view of the shared instant; reads stay reactive in derivations.
+export const getNow = () => now;
 
 let subscribers = 0;
 let frame = 0;
@@ -37,7 +27,7 @@ export const startClock = () => {
 
   if (subscribers === 1) {
     frame = requestAnimationFrame(function loop() {
-      setNow(Date.now());
+      now = Date.now();
       frame = requestAnimationFrame(loop);
     });
   }
@@ -55,9 +45,8 @@ export const startClock = () => {
 export const getTimeZone = () =>
   Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-export function getTimeZones(): string[] {
-  return filterTimeZones(Intl.supportedValuesOf('timeZone'));
-}
+export const getTimeZones = (): string[] =>
+  filterTimeZones(Intl.supportedValuesOf('timeZone'));
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
@@ -111,20 +100,23 @@ export const zonedParts = (timestamp: number, zone: string) => {
 };
 
 // One clock in `zone`: the shared instant as hand rotations.
-export const createTime = (zone: () => string) => {
-  const clock = $derived(zonedParts(now.value, zone()).wallSeconds);
+export const createTime = (
+  zone: () => string,
+  clock: () => number = getNow,
+) => {
+  const wallSeconds = $derived(zonedParts(clock(), zone()).wallSeconds);
   return {
     get hour() {
-      return hourFraction(clock);
+      return hourFraction(wallSeconds);
     },
     get minute() {
-      return minuteFraction(clock);
+      return minuteFraction(wallSeconds);
     },
     get second() {
-      return secondFraction(clock);
+      return secondFraction(wallSeconds);
     },
     get subsecond() {
-      return subsecondFraction(clock);
+      return subsecondFraction(wallSeconds);
     },
     get zone() {
       return zone();
