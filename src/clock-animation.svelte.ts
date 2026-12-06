@@ -1,7 +1,7 @@
 import { untrack } from 'svelte';
 
 import { hourFraction, minuteFraction } from '#src/common';
-import { type createTime, now, zonedParts } from '#src/time.svelte';
+import { type createTime, getNow, zonedParts } from '#src/time.svelte';
 
 export const ANIMATION_DURATION = 500;
 
@@ -12,6 +12,7 @@ const prefersReducedMotion = () =>
 export function createClockAnimation(
   time: ReturnType<typeof createTime>,
   duration = ANIMATION_DURATION,
+  clock: () => number = getNow,
 ) {
   let animationStart = $state<number>();
   let hourDelta = 0;
@@ -30,7 +31,7 @@ export function createClockAnimation(
       return;
     }
 
-    const nowValue = untrack(() => now.value);
+    const nowValue = untrack(() => clock());
     const previousParts = zonedParts(nowValue, previousZone);
     const newParts = zonedParts(nowValue, newZone);
     const forward = newParts.offset >= previousParts.offset;
@@ -52,7 +53,7 @@ export function createClockAnimation(
   const progress = $derived(
     animationStart === undefined
       ? 1
-      : Math.min((now.value - animationStart) / duration, 1),
+      : Math.min((clock() - animationStart) / duration, 1),
   );
   const eased = $derived(progress < 1 ? 1 - (1 - progress) ** 3 : progress); // easeOutCubic
 

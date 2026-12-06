@@ -105,11 +105,7 @@ export default defineConfig(
     rules: { 'json/sort-keys': ['error', 'asc'] },
   },
   {
-    extends: [
-      yml.configs.recommended,
-      prettierRecommended,
-      yml.configs.prettier,
-    ],
+    extends: [yml.configs.standard],
     files: ['**/*.{yml,yaml}'],
   },
   {

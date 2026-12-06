@@ -75,7 +75,7 @@ describe('<TimezonePicker />', () => {
     outside.remove();
   });
 
-  test('closes on Tab without restoring focus', async () => {
+  test('closes on Tab', async () => {
     const screen = await render(TimezonePicker, {
       props: { id: 'tz', onchange, value: 'UTC', zones },
     });
