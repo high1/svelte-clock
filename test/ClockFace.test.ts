@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 
 import ClockFace from '#src/ClockFace.svelte';
-import { clockFaceId, clockLiveRegionId } from '#src/common';
+import { clockFaceId, clockLiveRegionId, clockTimezoneId } from '#src/common';
 
 describe('<ClockFace />', () => {
   test('renders clock face', async () => {
@@ -43,7 +43,7 @@ describe('<ClockFace /> zone selection', () => {
     const expectedLabel =
       selectedZone === 'Pacific/Auckland' ? 'Auckland' : 'UTC';
 
-    const trigger = document.getElementById('clock-timezone');
+    const trigger = document.getElementById(clockTimezoneId);
     trigger?.click();
 
     await screen.getByText(expectedLabel).click();

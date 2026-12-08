@@ -291,37 +291,24 @@ describe('<TimezonePicker /> additional branches', () => {
     'UTC',
   ];
 
-  test('opens on ArrowDown when the trigger is focused', async () => {
-    const onchange = vi.fn<(zone: string) => void>();
-    const screen = await render(TimezonePicker, {
-      props: { id: 'tz2', onchange, value: 'UTC', zones },
-    });
+  test.each(['ArrowDown', 'ArrowUp'])(
+    'opens on %s when the trigger is focused',
+    async (key) => {
+      const onchange = vi.fn<(zone: string) => void>();
+      const screen = await render(TimezonePicker, {
+        props: { id: 'tz-arrow', onchange, value: 'UTC', zones },
+      });
 
-    const trigger = screen.getByRole('button').element();
-    trigger.focus();
-    trigger.dispatchEvent(
-      new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowDown' }),
-    );
-    await tick();
+      const trigger = screen.getByRole('button').element();
+      trigger.focus();
+      trigger.dispatchEvent(
+        new KeyboardEvent('keydown', { bubbles: true, key }),
+      );
+      await tick();
 
-    expect(document.querySelector('[role="listbox"]')).not.toBeNull();
-  });
-
-  test('opens on ArrowUp when the trigger is focused', async () => {
-    const onchange = vi.fn<(zone: string) => void>();
-    const screen = await render(TimezonePicker, {
-      props: { id: 'tz3', onchange, value: 'UTC', zones },
-    });
-
-    const trigger = screen.getByRole('button').element();
-    trigger.focus();
-    trigger.dispatchEvent(
-      new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowUp' }),
-    );
-    await tick();
-
-    expect(document.querySelector('[role="listbox"]')).not.toBeNull();
-  });
+      expect(document.querySelector('[role="listbox"]')).not.toBeNull();
+    },
+  );
 
   test('toggles closed when the trigger is clicked while open', async () => {
     const onchange = vi.fn<(zone: string) => void>();
@@ -449,16 +436,6 @@ describe('<TimezonePicker /> additional branches', () => {
 
     outside.remove();
   });
-});
-
-describe('<TimezonePicker /> document pointerdown', () => {
-  const zones = [
-    'Africa/Abidjan',
-    'America/New_York',
-    'Asia/Tokyo',
-    'Europe/Berlin',
-    'UTC',
-  ];
 
   test('closes via document pointerdown when focus stays in the input', async () => {
     const onchange = vi.fn<(zone: string) => void>();

@@ -1,6 +1,6 @@
 <script lang="ts">
   import ClockHands from '#src/ClockHands.svelte';
-  import { clockFaceId, clockLiveRegionId } from '#src/common';
+  import { clockFaceId, clockLiveRegionId, clockTimezoneId } from '#src/common';
   import Graduations from '#src/Graduations.svelte';
   import ThemeToggle from '#src/ThemeToggle.svelte';
   import {
@@ -29,7 +29,7 @@
   data-testid={getTestId(clockFaceId)}
 >
   <TimezonePicker
-    id="clock-timezone"
+    id={clockTimezoneId}
     {zones}
     value={currentZone}
     onchange={(zone: string) => {
