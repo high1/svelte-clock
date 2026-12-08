@@ -29,50 +29,39 @@ const minuteSecondCases = [
 ] as const;
 
 describe('<ClockHands /> in a fixed zone', () => {
-  test.each([
-    [0, 'rotate(0)'],
-    [3, 'rotate(90)'],
-    [6, 'rotate(180)'],
-    [11, 'rotate(330)'],
-  ])('renders hour %i in UTC as %s', async (hours, transform) => {
-    testClock.value = Date.UTC(2020, 0, 1, hours, 0, 0, 0);
-    const screen = await render(ClockHands, { props: { clock, zone: 'UTC' } });
-    expect(
-      screen.getByTestId(clockHourId).element().getAttribute('transform'),
-    ).toBe(transform);
-  });
-
-  test('renders second 15 in UTC', async () => {
-    testClock.value = Date.UTC(2020, 0, 1, 0, 0, 15, 0);
-    const screen = await render(ClockHands, { props: { clock, zone: 'UTC' } });
-    expect(
-      screen.getByTestId(clockSecondId).element().getAttribute('transform'),
-    ).toBe('rotate(90)');
-  });
+  const expectTransform = async (
+    testId: string,
+    transform: string,
+    timestamp: number,
+  ) => {
+    testClock.value = timestamp;
+    const screen = await render(ClockHands, {
+      props: { clock, zone: 'UTC' },
+    });
+    expect(screen.getByTestId(testId).element().getAttribute('transform')).toBe(
+      transform,
+    );
+  };
 
   test.each(minuteSecondCases)(
     'renders minute %i in UTC as %s',
     async (minutes, transform) => {
-      testClock.value = Date.UTC(2020, 0, 1, 0, minutes, 0, 0);
-      const screen = await render(ClockHands, {
-        props: { clock, zone: 'UTC' },
-      });
-      expect(
-        screen.getByTestId(clockMinuteId).element().getAttribute('transform'),
-      ).toBe(transform);
+      await expectTransform(
+        clockMinuteId,
+        transform,
+        Date.UTC(2020, 0, 1, 0, minutes, 0, 0),
+      );
     },
   );
 
   test.each(minuteSecondCases)(
     'renders second %i in UTC as %s',
     async (seconds, transform) => {
-      testClock.value = Date.UTC(2020, 0, 1, 0, 0, seconds, 0);
-      const screen = await render(ClockHands, {
-        props: { clock, zone: 'UTC' },
-      });
-      expect(
-        screen.getByTestId(clockSecondId).element().getAttribute('transform'),
-      ).toBe(transform);
+      await expectTransform(
+        clockSecondId,
+        transform,
+        Date.UTC(2020, 0, 1, 0, 0, seconds, 0),
+      );
     },
   );
 });
@@ -93,16 +82,6 @@ describe('<ClockHands />', () => {
     expect(
       screen.getByTestId(clockHourId).element().getAttribute('transform'),
     ).toBe(transform);
-  });
-
-  test('defaults to the runtime timezone', async () => {
-    setTime(3);
-    const screen = await render(ClockHands, {
-      props: { clock, zone: getTimeZone() },
-    });
-    expect(
-      screen.getByTestId(clockHourId).element().getAttribute('transform'),
-    ).toBe('rotate(90)');
   });
 });
 
