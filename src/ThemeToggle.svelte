@@ -57,7 +57,7 @@
 {#snippet icon(Icon: Component, active: boolean, exitClass: string)}
   <div
     class={[
-      'absolute inset-0 block-5 inline-5 [&&]:motion-safe:transition-all',
+      'absolute inset-0 block-5 inline-5 motion-safe:[&&]:transition-all',
       active
         ? 'scale-100 rotate-0 opacity-100'
         : `scale-50 opacity-0 ${exitClass}`,
@@ -70,8 +70,7 @@
 <button
   onclick={toggleTheme}
   type="button"
-  class="group absolute inset-e-2 inset-bs-2 z-10 flex cursor-pointer items-center justify-center rounded-full border border-zinc-200 text-zinc-600 block-10 inline-10
-  hover:text-zinc-900 focus:outline-none dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-100"
+  class="group relative flex cursor-pointer items-center justify-center rounded-full border border-zinc-200 text-zinc-600 block-10 inline-10 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-100"
   {title}
   aria-label={title}
 >
