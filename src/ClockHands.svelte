@@ -26,6 +26,12 @@
 </script>
 
 <ClockHand
+  transform={rotate(time.subsecond, 0)}
+  class="stroke-zinc-200 stroke-3 dark:stroke-zinc-600"
+  length={82}
+  data-testid={getTestId('clock-subsecond')}
+/>
+<ClockHand
   transform={rotate(time.hour, 1)}
   class="stroke-zinc-600 stroke-4 dark:stroke-zinc-200"
   length={46}
@@ -42,10 +48,4 @@
   class="stroke-svelte stroke-2"
   length={76}
   data-testid={getTestId(clockSecondId)}
-/>
-<ClockHand
-  transform={rotate(time.subsecond, 0)}
-  class="stroke-zinc-200 stroke-3 dark:stroke-zinc-600"
-  length={82}
-  data-testid={getTestId('clock-subsecond')}
 />
