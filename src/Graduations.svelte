@@ -5,7 +5,7 @@
 </script>
 
 {#each { length: seconds } as _, index (index)}
-  {@const isHour = index % 5 === 0}
+  {const isHour = index % 5 === 0}
   <Graduation
     transform={rotate(index / seconds, 0)}
     class={isHour

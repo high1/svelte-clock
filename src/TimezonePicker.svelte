@@ -206,7 +206,7 @@
   {#if open}
     <!-- Above: reversed order keeps the input beside the trigger (DOM order unchanged). -->
     <div
-      use:placePopup
+      {@attach placePopup}
       class={`absolute z-50 flex rounded-sm border border-zinc-300 bg-white text-zinc-900 shadow-lg inline-full dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 ${
         placement === 'above'
           ? 'inset-be-full mbe-1 flex-col-reverse'
@@ -214,7 +214,7 @@
       }`}
     >
       <input
-        use:focusOnMount
+        {@attach focusOnMount}
         bind:value={query}
         type="text"
         role="combobox"
@@ -232,7 +232,7 @@
       />
 
       <div
-        use:registerListbox
+        {@attach registerListbox}
         id={listboxId}
         role="listbox"
         aria-label="Timezones"
