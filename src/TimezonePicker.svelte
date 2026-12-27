@@ -49,10 +49,6 @@
     node.focus({ preventScroll: true });
   }
 
-  function getActiveOption() {
-    return listBox.querySelector<HTMLElement>(`[data-index="${activeIndex}"]`);
-  }
-
   function handleDocumentPointerDown(event: PointerEvent) {
     if (open && event.target instanceof Node && !root.contains(event.target))
       closePicker();
@@ -155,7 +151,9 @@
   }
 
   function scrollToActive(center = false) {
-    const option = getActiveOption();
+    const option = listBox.querySelector<HTMLElement>(
+      `[data-index="${activeIndex}"]`,
+    );
 
     if (!option) return;
 
